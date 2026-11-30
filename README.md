@@ -11,8 +11,9 @@ Official parent-company website for Shinerva — Building Digital Ecosystems.
 
 * **Shinerva.com**: Parent technology company
 * **Shinerva.id**: AI voice technology & digital products for creators and businesses
-* **Tikum.app**: Digital marketplace for products, services, and everyday technology
-* **Salmo.dev**: Football data and sports intelligence platform (built on HandicapLab foundation)
+* **Tikum.app**: Connected mobility and group ride coordination
+* **Salmo.dev**: Quantitative football market intelligence
+* **Selidiki.id**: Open-source intelligence and structured digital investigation
 
 ## Contact Mailbox Provisioning
 
@@ -27,8 +28,14 @@ npm install
 # Run development server
 npm run dev
 
+# Run Astro and TypeScript diagnostics
+npm run check
+
 # Build production static bundle
 npm run build
+
+# Verify the production page with Playwright (defaults to Microsoft Edge)
+npm run verify
 
 # Preview production build locally
 npm run preview

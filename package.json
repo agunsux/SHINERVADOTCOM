@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "check": "astro check",
+    "verify": "node scripts/verify-and-screenshot.js",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
@@ -30,7 +32,9 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "lighthouse": "^13.5.0",
-    "playwright": "^1.64.0"
+    "playwright": "^1.64.0",
+    "typescript": "^5.9.3"
   }
 }

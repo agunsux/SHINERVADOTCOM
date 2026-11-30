@@ -1,19 +1,78 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import Ecosystem from '../components/Ecosystem.astro';
-import About from '../components/About.astro';
-import Faq from '../components/Faq.astro';
-import ClosingFooter from '../components/ClosingFooter.astro';
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import EditorialFooter from '../components/EditorialFooter.astro';
+import Localized from '../components/Localized.astro';
+import PlatformArtwork from '../components/PlatformArtwork.astro';
+import { faqs, indexNumber, platforms, principles } from '../content/landing';
 ---
 
-<BaseLayout
-  title="Shinerva - Building Digital Ecosystems"
-  description="Shinerva builds and grows technology businesses across AI, software, and data."
->
-  <Hero />
-  <Ecosystem />
-  <About />
-  <Faq />
-  <ClosingFooter />
-</BaseLayout>
+<EditorialLayout>
+  <section id="home" class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner shell">
+      <p class="eyebrow hero-eyebrow"><Localized copy={['SHINERVA TECHNOLOGY GROUP', 'GRUP TEKNOLOGI SHINERVA']} /></p>
+      <h1 id="hero-title">
+        <Localized><Fragment slot="en">Focused software,<br /> <em>built to endure.</em></Fragment><Fragment slot="id">Perangkat lunak terfokus,<br /> <em>dibangun untuk bertahan.</em></Fragment></Localized>
+      </h1>
+      <p class="hero-intro"><Localized copy={[
+        'We design, launch, and operate independent digital platforms across AI voice, connected mobility, quantitative sports intelligence, and open-source investigation.',
+        'Kami merancang, meluncurkan, dan mengelola platform digital independen di bidang suara AI, mobilitas terhubung, intelijen olahraga kuantitatif, dan investigasi sumber terbuka.',
+      ]} /></p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#ecosystem"><Localized copy={['Explore Ecosystem', 'Jelajahi Ekosistem']} /><span aria-hidden="true">↓</span></a>
+        <a class="button button-secondary" href="#contact"><Localized copy={['Get in Touch', 'Hubungi Kami']} /><span aria-hidden="true">→</span></a>
+      </div>
+      <nav class="quick-jumps" aria-label="Jump to a platform" data-label-en="Jump to a platform" data-label-id="Lompat ke platform">
+        {platforms.map(({ id, jump }, index) => <a href={`#${id}`}><span>{indexNumber(index)}</span>{jump}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <section id="ecosystem" class="shell section" aria-labelledby="ecosystem-title">
+    <header class="section-heading">
+      <p class="eyebrow"><Localized copy={['01 / The Ecosystem', '01 / Ekosistem']} /></p>
+      <h2 id="ecosystem-title"><Localized copy={['Four platforms. One standard of craft.', 'Empat platform. Satu standar kualitas.']} /></h2>
+    </header>
+    <div class="bento-grid">
+      {platforms.map(({ id, name, domain, category, description }, index) => (
+        <a class="platform-card" id={id} href={`https://${domain}`} target="_blank" rel="noopener noreferrer">
+          <PlatformArtwork platform={id} />
+          <div class="platform-meta"><span class="card-index">{indexNumber(index)}</span><span class="domain-badge">{domain}</span></div>
+          <div class="platform-copy">
+            <h3>{name}</h3>
+            <p class="category"><Localized copy={category} /></p>
+            <p class="platform-description"><Localized copy={description} /></p>
+          </div>
+          <span class="platform-arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="principles" class="shell section" aria-labelledby="principles-title">
+    <header class="section-heading">
+      <p class="eyebrow"><Localized copy={['02 / Principles', '02 / Prinsip']} /></p>
+      <h2 id="principles-title"><Localized copy={['How we build.', 'Cara kami membangun.']} /></h2>
+    </header>
+    <ol class="principles-grid" role="list">
+      {principles.map(({ title, description }, index) => (
+        <li><span class="principle-index" aria-hidden="true">{indexNumber(index)}</span><h3><Localized copy={title} /></h3><p><Localized copy={description} /></p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="faq" class="shell section faq-section" aria-labelledby="faq-title">
+    <header class="section-heading">
+      <p class="eyebrow">03 / FAQ</p>
+      <h2 id="faq-title"><Localized copy={['Common Questions', 'Pertanyaan Umum']} /></h2>
+    </header>
+    <div class="faq-list">
+      {faqs.map(({ question, answer }, index) => (
+        <details name="shinerva-faq">
+          <summary><span class="card-index" aria-hidden="true">{indexNumber(index)}</span><Localized copy={question} /><span class="faq-icon" aria-hidden="true"></span></summary>
+          <p><Localized copy={answer} /></p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <EditorialFooter slot="footer" />
+</EditorialLayout>

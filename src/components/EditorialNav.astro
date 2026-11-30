@@ -1,0 +1,23 @@
+---
+import Localized from './Localized.astro';
+import MinervaOwlMark from './MinervaOwlMark.astro';
+---
+<a class="skip-link" href="#main-content"><Localized copy={['Skip to content', 'Lewati ke konten']} /></a>
+<header class="floating-header">
+  <div class="nav-pill">
+    <a href="#home" class="brand-lockup"><MinervaOwlMark size={28} /> SHINERVA</a>
+    <nav class="nav-links" data-label-en="Main navigation" data-label-id="Navigasi utama" aria-label="Main navigation">
+      <a href="#ecosystem"><Localized copy={['Ecosystem', 'Ekosistem']} /></a>
+      <a href="#principles"><Localized copy={['Principles', 'Prinsip']} /></a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="language-pill" role="group" aria-label="Language" data-label-en="Language" data-label-id="Bahasa">
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-language="id" lang="id" aria-label="Bahasa Indonesia" aria-pressed="false">ID</button>
+      </div>
+      <a href="#contact" class="button button-primary nav-contact"><Localized copy={['Contact', 'Kontak']} /><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>

@@ -1,11 +1,11 @@
 {
   "name": "Shinerva",
   "short_name": "Shinerva",
-  "description": "Building Digital Ecosystems. Shinerva builds and grows technology businesses across AI, software, data, and digital platforms.",
+  "description": "Shinerva Technology Group designs, launches, and operates independent digital platforms.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbfbfd",
-  "theme_color": "#111113",
+  "background_color": "#0B0F0D",
+  "theme_color": "#0B0F0D",
   "icons": [
     {
       "src": "/favicon.svg",

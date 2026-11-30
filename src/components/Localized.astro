@@ -1,0 +1,11 @@
+---
+interface Props {
+  copy?: readonly [string, string];
+  class?: string;
+}
+const { copy, class: className } = Astro.props;
+---
+<span class:list={['localized', className]}>
+  <span lang="en">{copy ? copy[0] : <slot name="en" />}</span>
+  <span lang="id">{copy ? copy[1] : <slot name="id" />}</span>
+</span>

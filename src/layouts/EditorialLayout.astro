@@ -1,0 +1,94 @@
+---
+import EditorialNav from '../components/EditorialNav.astro';
+import { faqs, platforms } from '../content/landing';
+import '../styles/editorial.css';
+
+const title = 'Shinerva — Focused software, built to endure.';
+const description = 'Shinerva Technology Group designs, launches, and operates independent digital platforms across AI voice, connected mobility, quantitative sports intelligence, and open-source investigation.';
+const canonical = new URL(Astro.url.pathname, 'https://shinerva.com').href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', name: 'Shinerva', url: canonical, description,
+      logo: new URL('/favicon.svg', canonical).href,
+      subOrganization: platforms.map(({ name, domain, description: copy }) => ({ '@type': 'Organization', name, url: `https://${domain}`, description: copy[0] })),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question[0], acceptedAnswer: { '@type': 'Answer', text: answer[0] } })),
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0F0D" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('shinerva-language') === 'id') document.documentElement.lang = 'id';
+      } catch { /* English remains available if storage is blocked. */ }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Shinerva" />
+    <meta property="og:image" content="https://shinerva.com/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <EditorialNav />
+    <main id="main-content" tabindex="-1"><slot /></main>
+    <slot name="footer" />
+    <script>
+      const root = document.documentElement;
+      const languageButtons = document.querySelectorAll<HTMLButtonElement>('[data-language]');
+      const labels = document.querySelectorAll<HTMLElement>('[data-label-en][data-label-id]');
+
+      function setLanguage(language: 'en' | 'id') {
+        root.lang = language;
+        languageButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.language === language));
+        });
+        labels.forEach((element) => {
+          const label = language === 'id' ? element.dataset.labelId : element.dataset.labelEn;
+          if (label) element.setAttribute('aria-label', label);
+        });
+      }
+
+      setLanguage(root.lang === 'id' ? 'id' : 'en');
+      languageButtons.forEach((button) => button.addEventListener('click', () => {
+        const language = button.dataset.language === 'id' ? 'id' : 'en';
+        setLanguage(language);
+        try { localStorage.setItem('shinerva-language', language); } catch { /* still usable in this tab */ }
+      }));
+
+      const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+      const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+      if (copyButton && copyStatus) {
+        let reset: ReturnType<typeof setTimeout>;
+        copyButton.disabled = false;
+        copyButton.addEventListener('click', async () => {
+          const address = copyButton.dataset.copyEmail;
+          if (!address) return;
+          let state = 'success';
+          try { await navigator.clipboard.writeText(address); } catch { state = 'error'; }
+          copyStatus.dataset.copyStatus = state;
+          clearTimeout(reset);
+          reset = setTimeout(() => { copyStatus.dataset.copyStatus = ''; }, 3500);
+        });
+      }
+    </script>
+  </body>
+</html>

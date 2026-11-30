@@ -1,0 +1,31 @@
+---
+import type { platforms } from '../content/landing';
+interface Props { platform: (typeof platforms)[number]['id'] }
+const { platform } = Astro.props;
+---
+<svg class="platform-art" viewBox="0 0 240 176" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false">
+  <path opacity=".25" d="M0 88h240M120 0v176M24 28h192v120H24z" stroke-dasharray="2 5" />
+  {platform === 'shinerva-id' && <g>
+    <circle cx="120" cy="88" r="56" opacity=".32" /><circle cx="120" cy="88" r="70" opacity=".2" />
+    <path d="M41 88h15m128 0h15M64 82v12m12-20v28m12-38v48m12-60v72m12-51v30m12-64v98m12-78v58m12-46v34m12-26v18m12-14v10" stroke-linecap="round" />
+    <path d="M112 73v30m12-64v98m12-78v58" class="art-accent" />
+  </g>}
+  {platform === 'tikum' && <g>
+    <path opacity=".34" d="m30 64 53-21 66 16 61-20v80l-61 20-66-16-53 21Zm53-21v80m66-64v80M31 99l52-20 66 17 60-20" />
+    <path d="M54 115 83 93l28 11 19-29 34-4 21-21" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="m111 104 19-29 34-4 21-21" class="art-accent" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="54" cy="115" r="4" /><circle cx="185" cy="50" r="7" class="art-accent" /><circle cx="185" cy="50" r="2" class="art-accent" fill="currentColor" />
+  </g>}
+  {platform === 'salmo' && <g>
+    <path opacity=".35" d="M39 40v96h166M39 64h166M39 88h166M39 112h166M71 40v96m32-96v96m32-96v96m32-96v96m32-96v96" />
+    <path opacity=".5" d="m42 119 28-23 26 11 29-40 28 14 30-25 17 5" stroke-dasharray="4 5" />
+    <path d="m42 123 28-11 26 7 29-33 28 4 30-31 17-9" class="art-accent" />
+    <circle cx="125" cy="86" r="4" fill="var(--bg-surface)" class="art-accent" /><circle cx="183" cy="59" r="4" fill="var(--bg-surface)" class="art-accent" />
+  </g>}
+  {platform === 'selidiki-id' && <g>
+    <circle cx="120" cy="88" r="59" opacity=".28" /><circle cx="120" cy="88" r="39" opacity=".5" />
+    <path d="m120 88-37-31-30 24m67 7 39-22 24 27m-63-5-24 38 38 15m-14-53 53 28" />
+    <path d="m120 88 39-22 24 27" class="art-accent" />
+    <g fill="var(--bg-surface)"><circle cx="83" cy="57" r="4" /><circle cx="53" cy="81" r="4" /><circle cx="96" cy="126" r="4" /><circle cx="134" cy="141" r="4" /><circle cx="173" cy="116" r="4" /><circle cx="159" cy="66" r="4" class="art-accent" /><circle cx="183" cy="93" r="4" class="art-accent" /><circle cx="120" cy="88" r="8" class="art-accent" /></g>
+  </g>}
+</svg>

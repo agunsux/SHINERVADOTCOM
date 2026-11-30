@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import http from 'http';
@@ -7,14 +8,14 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distDir = path.join(__dirname, '..', 'dist');
-const screenshotsDir = path.join(__dirname, '..', 'screenshots');
+const screenshotsDir = path.join(__dirname, '..', '.astro', 'verification-screenshots');
 
 if (!fs.existsSync(screenshotsDir)) {
   fs.mkdirSync(screenshotsDir, { recursive: true });
 }
 
 // Minimal static file server for dist
-function startServer(port = 4321) {
+function startServer() {
   const mimeTypes = {
     '.html': 'text/html',
     '.css': 'text/css',
@@ -32,7 +33,11 @@ function startServer(port = 4321) {
   const server = http.createServer((req, res) => {
     let reqPath = req.url.split('?')[0];
     if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
-    let filePath = path.join(distDir, reqPath);
+    let filePath = path.resolve(distDir, `.${reqPath}`);
+    if (!filePath.startsWith(distDir + path.sep)) {
+      res.writeHead(404).end();
+      return;
+    }
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
       filePath = path.join(filePath, 'index.html');
@@ -51,96 +56,98 @@ function startServer(port = 4321) {
   });
 
   return new Promise((resolve) => {
-    server.listen(port, () => {
-      console.log(`Static server running at http://localhost:${port}`);
-      resolve(server);
-    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
   });
 }
 
 async function run() {
-  const server = await startServer(4321);
-  const browser = await chromium.launch({
-    channel: 'msedge',
-    headless: true,
-  });
+  const server = await startServer();
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  let browser;
 
   const targets = [
     { name: 'shinerva-375.png', width: 375, height: 667 },
     { name: 'shinerva-390.png', width: 390, height: 844 },
+    { name: 'shinerva-561.png', width: 561, height: 800 },
+    { name: 'shinerva-740.png', width: 740, height: 900 },
+    { name: 'shinerva-741.png', width: 741, height: 900 },
     { name: 'shinerva-768.png', width: 768, height: 1024 },
     { name: 'shinerva-1440.png', width: 1440, height: 900 },
   ];
+  const domains = ['shinerva.id', 'tikum.app', 'salmo.dev', 'selidiki.id'];
+  try {
+    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
+    for (const { name, width, height } of targets) {
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      assert.equal((await page.goto(origin)).status(), 200);
+      await page.evaluate(() => document.fonts.ready);
+      const cards = page.locator('.platform-card');
+      assert.deepEqual(await cards.evaluateAll((links) => links.map((link) => [link.getAttribute('href'), link.target, link.rel])), domains.map((domain) => [`https://${domain}`, '_blank', 'noopener noreferrer']));
+      assert.deepEqual(await page.locator('.footer-meta nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), [...domains.map((domain) => `https://${domain}`), 'mailto:info@shinerva.com']);
 
-  const results = [];
-
-  for (const target of targets) {
-    const page = await browser.newPage({
-      viewport: { width: target.width, height: target.height },
-      deviceScaleFactor: 2,
-    });
-
-    await page.goto('http://localhost:4321', { waitUntil: 'networkidle' });
-
-    // Evaluate horizontal overflow
-    const overflowInfo = await page.evaluate(() => {
-      const docWidth = document.documentElement.scrollWidth;
-      const winWidth = window.innerWidth;
-      const elements = Array.from(document.querySelectorAll('*'));
-      const overflowing = [];
-
-      for (const el of elements) {
-        const rect = el.getBoundingClientRect();
-        if (rect.right > winWidth + 1) {
-          overflowing.push({
-            tag: el.tagName,
-            id: el.id,
-            className: typeof el.className === 'string' ? el.className.slice(0, 50) : '',
-            right: rect.right,
-            width: rect.width,
-          });
-        }
-      }
-
-      return {
-        hasOverflow: docWidth > winWidth,
-        scrollWidth: docWidth,
-        innerWidth: winWidth,
-        overflowingElementsCount: overflowing.length,
-        sampleOverflow: overflowing.slice(0, 3),
+      const language = (lang) => page.locator(`[data-language='${lang}']`);
+      const headings = { en: /Focused software,\s*built to endure\./, id: /Perangkat lunak terfokus,\s*dibangun untuk bertahan\./ };
+      const checkLanguage = async (lang) => {
+        assert.equal(await page.locator('html').getAttribute('lang'), lang);
+        assert.equal(await language(lang).getAttribute('aria-pressed'), 'true');
+        assert.equal(await language(lang === 'id' ? 'en' : 'id').getAttribute('aria-pressed'), 'false');
+        assert.equal(await page.getByRole('heading', { level: 1, name: headings[lang] }).count(), 1);
+        assert.equal(await page.locator(`.localized > [lang='${lang}']`).first().isVisible(), true);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow at ${width}px (${lang})`);
+        const columns = await page.locator('.bento-grid').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+        assert.equal(columns, width <= 560 ? 1 : 2);
       };
-    });
+      const geometry = () => page.locator('.nav-pill, .nav-actions, .hero h1, .hero-actions, .quick-jumps, .platform-card, .section, .contact-card, .footer-meta').evaluateAll((elements) => elements.map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x, y + scrollY, width, height];
+      }));
 
-    // Scroll through the page to trigger IntersectionObserver animations and verify render
-    await page.evaluate(async () => {
-      document.querySelectorAll('[data-fade-up]').forEach((el) => {
-        el.classList.add('fade-up-visible');
-        el.classList.remove('fade-up-init');
-      });
-      document.querySelectorAll('[data-fade-wordmark]').forEach((el) => {
-        el.classList.add('wordmark-reveal-visible');
-        el.classList.remove('wordmark-reveal-init');
-      });
-    });
-    await page.waitForTimeout(300);
+      await checkLanguage('en');
+      const originalGeometry = await geometry();
+      if (width === 375 || width === 1440) await page.screenshot({ path: path.join(screenshotsDir, name), fullPage: true });
+      await language('id').click();
+      await checkLanguage('id');
+      assert.deepEqual(await geometry(), originalGeometry, `Language switching moved the layout at ${width}px`);
+      await page.reload();
+      await checkLanguage('id');
+      if (width === 375 || width === 1440) await page.screenshot({ path: path.join(screenshotsDir, name.replace('.png', '-id.png')), fullPage: true });
 
-    const screenshotPath = path.join(screenshotsDir, target.name);
-    await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.locator('.quick-jumps a').last().click();
+      assert.equal(new URL(page.url()).hash, '#selidiki-id');
+      const faq = page.locator('#faq details');
+      await faq.nth(1).locator('summary').click();
+      for (const domain of domains) assert.ok((await faq.nth(1).locator("p [lang='id']").textContent()).includes(domain));
+      await language('en').click();
+      await checkLanguage('en');
+      assert.equal(await faq.nth(1).evaluate((item) => item.open), true);
+      for (const domain of domains) assert.ok((await faq.nth(1).locator("p [lang='en']").textContent()).includes(domain));
+      await faq.first().locator('summary').focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await faq.first().evaluate((item) => item.open), true);
+      assert.equal(await faq.nth(1).evaluate((item) => item.open), false);
 
-    results.push({
-      target: target.name,
-      viewport: `${target.width}x${target.height}`,
-      overflowInfo,
-      screenshotPath,
-    });
-
-    await page.close();
+      await language('id').click();
+      await page.locator('[data-copy-email]').click();
+      await page.getByText('Alamat surel disalin.', { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'info@shinerva.com');
+      assert.equal(await page.locator('.contact-card a').getAttribute('href'), 'mailto:info@shinerva.com');
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(`PASS ${width}×${height}: both languages, layout, FAQ, links, and clipboard`);
+    }
+  } finally {
+    await browser?.close();
+    server.close();
   }
 
   await browser.close();
   server.close();
 
-  console.log('RESULTS:', JSON.stringify({ results }, null, 2));
+  console.log(`Verification screenshots: ${screenshotsDir}`);
 }
 
 run().catch((err) => {
