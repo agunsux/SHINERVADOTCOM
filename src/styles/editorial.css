@@ -116,7 +116,7 @@ details[open] .faq-icon::after { display: none; }
 .copy-status > span { grid-area: 1 / 1; visibility: hidden; }
 [data-copy-status='success'] > [data-copy-message='success'], [data-copy-status='error'] > [data-copy-message='error'] { visibility: visible; }
 .contact-emblem { display: grid; align-content: center; justify-items: center; gap: 7px; width: clamp(125px, 19vw, 202px); aspect-ratio: 1; border: 1px solid var(--border-hover); border-radius: 50%; color: var(--accent-terracotta); font: .62rem var(--font-label); letter-spacing: .23em; }
-.contact-emblem svg { width: 55%; height: auto; }
+.contact-emblem svg { width: 45%; height: auto; }
 .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin-block: 28px 9px; color: var(--text-secondary); font-size: .77rem; }
 .footer-meta nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .footer-wordmark { display: block; width: 100%; fill: none; stroke: var(--accent-terracotta); stroke-opacity: .65; stroke-width: 1.15px; font-size: 164px; font-weight: 800; }

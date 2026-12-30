@@ -1,4 +1,5 @@
 ---
+import ShinervaLogo from './ShinervaLogo.astro';
 ---
 
 <div class="relative w-[200px] sm:w-[260px] md:w-[320px] lg:w-full max-w-[420px] xl:max-w-[480px] aspect-square flex items-center justify-center select-none" aria-hidden="true">
@@ -109,27 +110,7 @@
     <div
       class="hero-center-breathe absolute w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-2xl sm:rounded-3xl bg-[#F7F2EC]/15 backdrop-blur-md border border-[#F7F2EC]/30 shadow-[0_12px_40px_rgba(0,0,0,0.18)] flex items-center justify-center p-3.5 sm:p-5 lg:p-6"
     >
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-full h-full text-[#F7F2EC]"
-      >
-        <path
-          d="M10 12C10 7.58 13.58 4.5 18 4.5H20C24.42 4.5 27.5 7.58 27.5 12C27.5 16.42 24.42 19 20 19H15"
-          stroke="currentColor"
-          stroke-width="2.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M22 20C22 24.42 18.42 27.5 14 27.5H12C7.58 27.5 4.5 24.42 4.5 20C4.5 15.58 7.58 13 12 13H17"
-          stroke="currentColor"
-          stroke-width="2.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <ShinervaLogo size={64} class="w-auto h-full text-[#F7F2EC]" />
     </div>
   </div>
 </div>

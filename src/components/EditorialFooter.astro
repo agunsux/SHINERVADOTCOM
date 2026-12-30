@@ -1,6 +1,6 @@
 ---
 import Localized from './Localized.astro';
-import MinervaOwlMark from './MinervaOwlMark.astro';
+import ShinervaLogo from './ShinervaLogo.astro';
 import { email, platforms } from '../content/landing';
 const year = new Date().getUTCFullYear();
 ---
@@ -22,7 +22,7 @@ const year = new Date().getUTCFullYear();
         <span data-copy-message="error"><Localized copy={['Couldn’t copy. You can select the address above.', 'Gagal menyalin. Anda dapat memilih alamat di atas.']} /></span>
       </div>
     </div>
-    <div class="contact-emblem" aria-hidden="true"><MinervaOwlMark size={116} /><span>SHINERVA</span></div>
+    <div class="contact-emblem" aria-hidden="true"><ShinervaLogo size={90} /><span>SHINERVA</span></div>
   </section>
   <div class="footer-meta">
     <p>© {year} Shinerva. <Localized copy={['All rights reserved.', 'Hak cipta dilindungi.']} /></p>

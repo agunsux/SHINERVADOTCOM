@@ -139,6 +139,21 @@ async function run() {
       await page.close();
       console.log(`PASS ${width}×${height}: both languages, layout, FAQ, links, and clipboard`);
     }
+    // High-density element captures preserve the real responsive layout while making the mark easy to inspect.
+    for (const { width, height, lang } of [
+      { width: 1440, height: 900, lang: 'en' },
+      { width: 1440, height: 900, lang: 'id' },
+      { width: 375, height: 667, lang: 'en' },
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+      await page.goto(origin);
+      await page.evaluate(() => document.fonts.ready);
+      if (lang === 'id') await page.locator("[data-language='id']").click();
+      const suffix = width === 1440 ? `${width}-${lang}` : `${width}`;
+      await page.locator('.nav-pill').screenshot({ path: path.join(screenshotsDir, `crop-nav-${suffix}.png`) });
+      await page.locator(width === 1440 ? '.contact-emblem' : '.contact-card').screenshot({ path: path.join(screenshotsDir, `crop-seal-${suffix}.png`) });
+      await page.close();
+    }
   } finally {
     await browser?.close();
     server.close();
