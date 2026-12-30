@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Parent company website for Shinerva — Building Digital Ecosystems",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
